@@ -1,0 +1,6 @@
+{
+  "name": "VITA BELLA",
+  "description": "Your life. Your people. Your little universe. A private digital diary, AI best friend, friends & messaging hub, mood tracker, games, virtual pet, garden, memories, and goals.",
+  "requestFramePermissions": ["microphone"],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

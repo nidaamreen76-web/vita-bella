@@ -1,0 +1,388 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "User Profile",
+      "description": "Public-safe user profile without email or private data.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "username": { "type": "string", "minLength": 2, "maxLength": 32 },
+        "usernameLower": { "type": "string", "minLength": 2, "maxLength": 32 },
+        "displayName": { "type": "string", "minLength": 1, "maxLength": 60 },
+        "bio": { "type": "string", "maxLength": 280 },
+        "avatarId": { "type": "string", "maxLength": 40 },
+        "photoUrl": { "type": "string", "maxLength": 1000 },
+        "themeAccent": { "type": "string", "maxLength": 32 },
+        "showOnlineStatus": { "type": "boolean" },
+        "isPrivateProfile": { "type": "boolean" },
+        "allowFriendRequests": { "type": "boolean" },
+        "moodVisibility": { "type": "string", "enum": ["private"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "username", "usernameLower", "displayName", "createdAt", "updatedAt"]
+    },
+    "PrivateUserInfo": {
+      "title": "Private User Info",
+      "description": "Owner-only PII, privacy preferences, notification settings, and diary lock.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "maxLength": 128 },
+        "email": { "type": "string", "maxLength": 254 },
+        "pinEnabled": { "type": "boolean" },
+        "pinHash": { "type": "string", "maxLength": 256 },
+        "aiMemoryEnabled": { "type": "boolean" },
+        "notifyFriendRequests": { "type": "boolean" },
+        "notifyMessages": { "type": "boolean" },
+        "notifyGames": { "type": "boolean" },
+        "notifySocial": { "type": "boolean" },
+        "themeMode": { "type": "string", "enum": ["light", "dark"] },
+        "fontScale": { "type": "string", "enum": ["sm", "md", "lg"] },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "updatedAt"]
+    },
+    "DiaryEntry": {
+      "title": "Diary Entry",
+      "description": "Strictly private owner-only diary or voice diary entry.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "maxLength": 128 },
+        "title": { "type": "string", "maxLength": 160 },
+        "content": { "type": "string", "maxLength": 20000 },
+        "mood": { "type": "string", "maxLength": 32 },
+        "dateKey": { "type": "string", "maxLength": 16 },
+        "isDraft": { "type": "boolean" },
+        "isFavorite": { "type": "boolean" },
+        "stickers": { "type": "array" },
+        "photoUrl": { "type": "string", "maxLength": 1000 },
+        "audioTranscript": { "type": "string", "maxLength": 10000 },
+        "audioDurationSec": { "type": "number" },
+        "hasAudio": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "title", "content", "mood", "dateKey", "isDraft", "isFavorite", "createdAt", "updatedAt"]
+    },
+    "MoodEntry": {
+      "title": "Mood Entry",
+      "description": "Strictly private owner-only mood check-in.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "maxLength": 128 },
+        "mood": { "type": "string", "maxLength": 32 },
+        "note": { "type": "string", "maxLength": 1000 },
+        "reflection": { "type": "string", "maxLength": 2000 },
+        "intensity": { "type": "number" },
+        "dateKey": { "type": "string", "maxLength": 16 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "mood", "dateKey", "intensity", "createdAt"]
+    },
+    "HappinessNote": {
+      "title": "Happiness Jar Note",
+      "description": "Private gratitude, compliment, or happy memory note.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "maxLength": 128 },
+        "category": { "type": "string", "maxLength": 40 },
+        "content": { "type": "string", "maxLength": 1000 },
+        "colorTone": { "type": "string", "maxLength": 24 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "category", "content", "colorTone", "createdAt"]
+    },
+    "TimeCapsule": {
+      "title": "Time Capsule",
+      "description": "Future-self sealed letter locked until unlockDate.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "maxLength": 128 },
+        "title": { "type": "string", "maxLength": 140 },
+        "message": { "type": "string", "maxLength": 10000 },
+        "unlockDate": { "type": "string", "maxLength": 16 },
+        "isOpened": { "type": "boolean" },
+        "photoUrl": { "type": "string", "maxLength": 1000 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "title", "message", "unlockDate", "isOpened", "createdAt"]
+    },
+    "PersonalGoal": {
+      "title": "Personal Goal",
+      "description": "Owner-only goal or daily habit.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "maxLength": 128 },
+        "title": { "type": "string", "maxLength": 140 },
+        "description": { "type": "string", "maxLength": 1000 },
+        "deadline": { "type": "string", "maxLength": 16 },
+        "progress": { "type": "number" },
+        "completed": { "type": "boolean" },
+        "isDailyHabit": { "type": "boolean" },
+        "streak": { "type": "number" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "title", "progress", "completed", "isDailyHabit", "createdAt", "updatedAt"]
+    },
+    "AiMessage": {
+      "title": "VITA AI Message",
+      "description": "Owner-only conversation turn with VITA AI.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "maxLength": 128 },
+        "role": { "type": "string", "enum": ["user", "assistant"] },
+        "mode": { "type": "string", "maxLength": 32 },
+        "text": { "type": "string", "maxLength": 8000 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "role", "mode", "text", "createdAt"]
+    },
+    "AiMemory": {
+      "title": "VITA AI Memory",
+      "description": "Opt-in user-controlled memory item for VITA AI.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "maxLength": 128 },
+        "fact": { "type": "string", "maxLength": 400 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "fact", "createdAt"]
+    },
+    "VirtualPet": {
+      "title": "Virtual Pet",
+      "description": "Owner-only gentle virtual pet state.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "maxLength": 128 },
+        "name": { "type": "string", "maxLength": 40 },
+        "species": { "type": "string", "maxLength": 32 },
+        "level": { "type": "number" },
+        "xp": { "type": "number" },
+        "happiness": { "type": "number" },
+        "energy": { "type": "number" },
+        "hunger": { "type": "number" },
+        "accessory": { "type": "string", "maxLength": 32 },
+        "unlockedSpecies": { "type": "array" },
+        "unlockedAccessories": { "type": "array" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "name", "species", "level", "xp", "happiness", "updatedAt"]
+    },
+    "Garden": {
+      "title": "Friendship Garden",
+      "description": "Shared or private friendship garden.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "maxLength": 128 },
+        "ownerName": { "type": "string", "maxLength": 60 },
+        "isShared": { "type": "boolean" },
+        "theme": { "type": "string", "maxLength": 32 },
+        "waterCount": { "type": "number" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "ownerName", "isShared", "waterCount", "updatedAt"]
+    },
+    "GardenPlant": {
+      "title": "Garden Plant",
+      "description": "Individual flower or decoration in a garden.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "maxLength": 128 },
+        "plantedBy": { "type": "string", "maxLength": 128 },
+        "plantedByName": { "type": "string", "maxLength": 60 },
+        "plantType": { "type": "string", "maxLength": 32 },
+        "wateredCount": { "type": "number" },
+        "stage": { "type": "number" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "plantedBy", "plantType", "wateredCount", "stage", "createdAt"]
+    },
+    "FriendRequest": {
+      "title": "Friend Request",
+      "description": "Directed friend request between users.",
+      "type": "object",
+      "properties": {
+        "fromUid": { "type": "string", "maxLength": 128 },
+        "toUid": { "type": "string", "maxLength": 128 },
+        "fromName": { "type": "string", "maxLength": 60 },
+        "fromUsername": { "type": "string", "maxLength": 32 },
+        "toName": { "type": "string", "maxLength": 60 },
+        "toUsername": { "type": "string", "maxLength": 32 },
+        "status": { "type": "string", "enum": ["pending", "accepted", "rejected"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["fromUid", "toUid", "status", "createdAt", "updatedAt"]
+    },
+    "Friendship": {
+      "title": "Friendship",
+      "description": "Active mutual friendship edge.",
+      "type": "object",
+      "properties": {
+        "userA": { "type": "string", "maxLength": 128 },
+        "userB": { "type": "string", "maxLength": 128 },
+        "users": { "type": "array" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userA", "userB", "users", "createdAt"]
+    },
+    "SocialPost": {
+      "title": "Little Moments Post",
+      "description": "Voluntary social post created separately from private diary.",
+      "type": "object",
+      "properties": {
+        "authorId": { "type": "string", "maxLength": 128 },
+        "authorName": { "type": "string", "maxLength": 60 },
+        "authorUsername": { "type": "string", "maxLength": 32 },
+        "authorAvatar": { "type": "string", "maxLength": 40 },
+        "content": { "type": "string", "maxLength": 2000 },
+        "category": { "type": "string", "enum": ["thought", "moment", "achievement", "photo"] },
+        "photoUrl": { "type": "string", "maxLength": 1000 },
+        "visibility": { "type": "string", "enum": ["public", "friends"] },
+        "likeCount": { "type": "number" },
+        "commentCount": { "type": "number" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["authorId", "authorName", "content", "category", "visibility", "likeCount", "commentCount", "createdAt", "updatedAt"]
+    },
+    "PostComment": {
+      "title": "Post Comment",
+      "description": "Comment on a Little Moments social post.",
+      "type": "object",
+      "properties": {
+        "authorId": { "type": "string", "maxLength": 128 },
+        "authorName": { "type": "string", "maxLength": 60 },
+        "text": { "type": "string", "maxLength": 800 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["authorId", "authorName", "text", "createdAt"]
+    },
+    "PostReaction": {
+      "title": "Post Reaction",
+      "description": "Like or emoji reaction on a social post.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "maxLength": 128 },
+        "reaction": { "type": "string", "maxLength": 16 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "reaction", "createdAt"]
+    },
+    "Conversation": {
+      "title": "Conversation",
+      "description": "DM or group chat thread.",
+      "type": "object",
+      "properties": {
+        "type": { "type": "string", "enum": ["dm", "group"] },
+        "title": { "type": "string", "maxLength": 80 },
+        "createdBy": { "type": "string", "maxLength": 128 },
+        "participantIds": { "type": "array" },
+        "lastMessageText": { "type": "string", "maxLength": 400 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["type", "createdBy", "participantIds", "createdAt", "updatedAt"]
+    },
+    "ChatMessage": {
+      "title": "Chat Message",
+      "description": "Message inside a conversation.",
+      "type": "object",
+      "properties": {
+        "senderId": { "type": "string", "maxLength": 128 },
+        "senderName": { "type": "string", "maxLength": 60 },
+        "text": { "type": "string", "maxLength": 4000 },
+        "kind": { "type": "string", "enum": ["text", "image", "sticker", "voice"] },
+        "mediaUrl": { "type": "string", "maxLength": 1000 },
+        "durationSec": { "type": "number" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["senderId", "senderName", "text", "kind", "createdAt"]
+    },
+    "Notification": {
+      "title": "Notification",
+      "description": "User notification with zero private diary or mood leakage.",
+      "type": "object",
+      "properties": {
+        "recipientId": { "type": "string", "maxLength": 128 },
+        "actorName": { "type": "string", "maxLength": 60 },
+        "type": { "type": "string", "maxLength": 32 },
+        "title": { "type": "string", "maxLength": 120 },
+        "body": { "type": "string", "maxLength": 300 },
+        "read": { "type": "boolean" },
+        "linkPath": { "type": "string", "maxLength": 80 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["recipientId", "type", "title", "body", "read", "createdAt"]
+    },
+    "BlockRecord": {
+      "title": "Blocked User",
+      "description": "Owner-only block list record.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "maxLength": 128 },
+        "blockedUid": { "type": "string", "maxLength": 128 },
+        "blockedUsername": { "type": "string", "maxLength": 40 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "blockedUid", "createdAt"]
+    },
+    "Report": {
+      "title": "Safety Report",
+      "description": "User or post safety report (write-only for clients).",
+      "type": "object",
+      "properties": {
+        "reporterId": { "type": "string", "maxLength": 128 },
+        "targetType": { "type": "string", "enum": ["user", "post", "message"] },
+        "targetId": { "type": "string", "maxLength": 128 },
+        "reason": { "type": "string", "maxLength": 200 },
+        "details": { "type": "string", "maxLength": 1000 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["reporterId", "targetType", "targetId", "reason", "createdAt"]
+    },
+    "GameRoom": {
+      "title": "Multiplayer Game Room",
+      "description": "Room metadata and shared score state.",
+      "type": "object",
+      "properties": {
+        "roomCode": { "type": "string", "maxLength": 12 },
+        "hostId": { "type": "string", "maxLength": 128 },
+        "hostName": { "type": "string", "maxLength": 60 },
+        "gameType": { "type": "string", "maxLength": 40 },
+        "status": { "type": "string", "enum": ["waiting", "playing", "finished"] },
+        "participantIds": { "type": "array" },
+        "currentRound": { "type": "number" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["roomCode", "hostId", "gameType", "status", "participantIds", "createdAt", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": { "schema": "UserProfile", "description": "Public-safe user profile" },
+    "/users/{userId}/private/{docId}": { "schema": "PrivateUserInfo", "description": "Owner-only PII and privacy settings" },
+    "/users/{userId}/diaryEntries/{entryId}": { "schema": "DiaryEntry", "description": "Strictly owner-only private diary entries" },
+    "/users/{userId}/moodEntries/{moodId}": { "schema": "MoodEntry", "description": "Strictly owner-only mood logs" },
+    "/users/{userId}/happinessNotes/{noteId}": { "schema": "HappinessNote", "description": "Strictly owner-only happiness jar notes" },
+    "/users/{userId}/timeCapsules/{capsuleId}": { "schema": "TimeCapsule", "description": "Strictly owner-only future-self letters" },
+    "/users/{userId}/goals/{goalId}": { "schema": "PersonalGoal", "description": "Strictly owner-only goals and habits" },
+    "/users/{userId}/aiConversations/{msgId}": { "schema": "AiMessage", "description": "Strictly owner-only VITA AI chat history" },
+    "/users/{userId}/aiMemories/{memId}": { "schema": "AiMemory", "description": "Strictly owner-only VITA AI opt-in memories" },
+    "/users/{userId}/pet/{petId}": { "schema": "VirtualPet", "description": "Strictly owner-only virtual pet state" },
+    "/gardens/{ownerId}": { "schema": "Garden", "description": "Friendship garden root document" },
+    "/gardens/{ownerId}/plants/{plantId}": { "schema": "GardenPlant", "description": "Flowers and plants inside a garden" },
+    "/friendRequests/{requestId}": { "schema": "FriendRequest", "description": "Friend request documents" },
+    "/friendships/{friendshipId}": { "schema": "Friendship", "description": "Mutual friendship documents" },
+    "/conversations/{convId}": { "schema": "Conversation", "description": "DM and group conversations" },
+    "/conversations/{convId}/messages/{msgId}": { "schema": "ChatMessage", "description": "Messages in a conversation" },
+    "/posts/{postId}": { "schema": "SocialPost", "description": "Manual Little Moments social posts" },
+    "/posts/{postId}/comments/{commentId}": { "schema": "PostComment", "description": "Comments on a post" },
+    "/posts/{postId}/likes/{userId}": { "schema": "PostReaction", "description": "Reactions on a post" },
+    "/notifications/{notifId}": { "schema": "Notification", "description": "User notifications" },
+    "/blockedUsers/{blockId}": { "schema": "BlockRecord", "description": "Blocked user records" },
+    "/reports/{reportId}": { "schema": "Report", "description": "Write-only safety reports" },
+    "/gameRooms/{roomId}": { "schema": "GameRoom", "description": "Multiplayer game rooms" }
+  }
+}
